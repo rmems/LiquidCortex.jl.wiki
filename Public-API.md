@@ -1,5 +1,9 @@
 # Public API Reference
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 All public symbols are exported from the `LiquidCortex` module in `src/LiquidCortex.jl`.
 
 ## Exported Surface

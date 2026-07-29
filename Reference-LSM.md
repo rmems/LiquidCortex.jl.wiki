@@ -1,5 +1,9 @@
 # Reference LSM (`reference_lsm.jl`)
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 A **2,048-neuron dense** CUDA reservoir for rapid prototyping. Not exported on the public API surface (call via `LiquidCortex.run_lsm_step` / module-qualified internals). Prefer `SparseBrain` / `EnsembleBrain` for production capacity.
 
 ## Constants

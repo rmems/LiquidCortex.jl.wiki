@@ -1,5 +1,9 @@
 # LiquidCortex.jl
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 **GPU-accelerated sparse Liquid State Machine for neuromorphic computing.**
 
 **Version:** 0.2.0 | **Language:** Julia 1.10–1.12 | **License:** MIT OR Apache-2.0

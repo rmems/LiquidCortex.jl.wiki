@@ -1,5 +1,9 @@
 # Inhibition and Reflex Gating
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 How LiquidCortex modulates excitability and learning rate without baking domain-specific sensors into the core.
 
 ## Design Philosophy

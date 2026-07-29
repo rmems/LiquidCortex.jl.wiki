@@ -1,5 +1,9 @@
 # Core Architecture: Liquid State Machines
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 ## Reservoir Computing
 
 LiquidCortex implements a **Liquid State Machine (LSM)**: a high-dimensional recurrent reservoir projects inputs into a rich dynamical state; a (learnable) linear readout maps that state to outputs.

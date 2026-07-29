@@ -1,5 +1,9 @@
 # Infrastructure and DevOps
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 CI, coverage, and Sentry automation for LiquidCortex.jl live under `.github/workflows/`. Actions are **pinned to full commit SHAs** (not floating tags).
 
 ## Workflow Map

@@ -1,5 +1,9 @@
 # Test Suite (`test/runtests.jl`)
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 ## Architecture
 
 Single file test suite under `@testset "LiquidCortex"`.

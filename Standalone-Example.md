@@ -1,5 +1,9 @@
 # Standalone Example (`brain_standalone.jl`)
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Hardware validation script that exercises production APIs outside the test harness.
 
 ## Purpose

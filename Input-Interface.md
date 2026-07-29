@@ -1,5 +1,9 @@
 # Input Interface and Generic Signal Protocol
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 LiquidCortex accepts **generic numeric tensors** only. Domain decoders belong in application code.
 
 ## SparseBrain / EnsembleBrain Contract

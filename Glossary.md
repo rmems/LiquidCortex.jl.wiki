@@ -1,5 +1,9 @@
 # Glossary
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 Codebase-specific terms for LiquidCortex.jl onboarding. Pointers refer to `main` layout.
 
 | Term | Definition | Code pointer |

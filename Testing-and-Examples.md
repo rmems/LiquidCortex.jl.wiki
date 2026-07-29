@@ -1,5 +1,9 @@
 # Testing and Examples
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 How to validate LiquidCortex after install or during PR work.
 
 ## Quick Commands

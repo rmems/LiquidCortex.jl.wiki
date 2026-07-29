@@ -1,5 +1,9 @@
 # Overview
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 This page is the historical landing stub for the Devin wiki outline. The living documentation lives on the pages below (GitHub wiki).
 
 ## Wiki Map
