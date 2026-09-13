@@ -6,7 +6,7 @@
 
 **GPU-accelerated sparse Liquid State Machine for neuromorphic computing.**
 
-**Version:** 0.2.0 | **Language:** Julia 1.10–1.12 | **License:** MIT OR Apache-2.0
+**Version:** 0.2.0 | **Language:** Julia 1.10+ (CI: 1.13) | **License:** MIT OR Apache-2.0
 
 LiquidCortex provides a production-grade CUDA LSM with OU-SDE membrane dynamics, multi-lobe ensemble architecture, cuSPARSE Float16 mat-vec, and STDP covariance learning. The core is domain-agnostic: callers supply generic input vectors and an optional inhibition signal.
 

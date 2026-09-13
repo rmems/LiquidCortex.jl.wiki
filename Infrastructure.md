@@ -10,8 +10,8 @@ CI, coverage, and Sentry automation for LiquidCortex.jl live under `.github/work
 
 | Workflow file | Name | When | Purpose |
 |---------------|------|------|---------|
-| `ci.yml` | CI (Julia) | push `main` / `release/*`, all PRs | Julia 1.10–1.12 CPU smoke tests |
-| `codecov.yml` | Codecov | push `main`, all PRs | Coverage on Julia 1.11 → Codecov |
+| `ci.yml` | CI (Julia) | push `main` / `release/*`, all PRs | Julia 1.13 CPU smoke tests |
+| `codecov.yml` | Codecov | push `main`, all PRs | Coverage on Julia 1.13 → Codecov |
 | `sentry-release.yml` | Sentry Release | push `main`, `workflow_dispatch` | Create/finalize Sentry release |
 | `sentry.yml` | Sentry Preflight | PRs (same-repo), `workflow_dispatch` | Auth + project existence check |
 
@@ -42,7 +42,7 @@ Before merge:
 - [ ] No domain-specific code in core
 - [ ] GPU tests gated by `_cuda_available[]`
 - [ ] Configurable `n_in` / `n_out`
-- [ ] Julia 1.10 / 1.11 / 1.12 CI green
+- [ ] Julia 1.13 CI green
 - [ ] No unresolved bot review threads
 - [ ] SHA-pinned Actions; pure markdown README
 

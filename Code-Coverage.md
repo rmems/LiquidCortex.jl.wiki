@@ -17,14 +17,14 @@ Concurrency: `codecov-${{ github.ref }}` with cancel-in-progress. Permissions: `
 
 | Setting | Value |
 |---------|-------|
-| Julia | **1.11** only |
+| Julia | **1.13** only |
 | Runner | `ubuntu-latest` |
 | `fail-fast` | false |
 
 ## Steps
 
 1. Checkout (SHA-pinned).
-2. Setup Julia 1.11 + cache.
+2. Setup Julia 1.13 + cache.
 3. `Pkg.instantiate(); Pkg.precompile()`.
 4. `Pkg.test(; coverage=true)`.
 5. **Process coverage** — `julia-actions/julia-processcoverage` with `directories: src` → produces `lcov.info`.
@@ -37,7 +37,7 @@ Concurrency: `codecov-${{ github.ref }}` with cancel-in-progress. Permissions: `
 ## Policy Notes
 
 - Prefer **`julia-actions/julia-processcoverage`** over adding Coverage.jl to `Project.toml` (AGENTS.md).
-- README badge: Codecov graph for `Limen-Neural/LiquidCortex.jl` branch `main`.
+- README badge: Codecov graph for `rmems/LiquidCortex.jl` branch `main`.
 - Coverage on CPU-only runners reflects load/export paths and any non-GPU code; SparseBrain step coverage requires GPU runs.
 
 ## Local Coverage

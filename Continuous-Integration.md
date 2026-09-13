@@ -24,7 +24,7 @@ Permissions: `contents: read`.
 
 | Dimension | Values |
 |-----------|--------|
-| Julia | **1.10**, **1.11**, **1.12** |
+| Julia | **1.13** (the only version CI builds) |
 | Runner | `ubuntu-latest` |
 | `fail-fast` | **false** (all versions report) |
 

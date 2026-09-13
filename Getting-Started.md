@@ -8,7 +8,7 @@
 
 | Requirement | Detail |
 |-------------|--------|
-| **Julia** | 1.10, 1.11, or 1.12 (`Project.toml` compat) |
+| **Julia** | 1.10 or newer — `Project.toml` compat spans `[1.10, 2.0)`; CI builds 1.13 |
 | **CUDA** | CUDA.jl 5.x; a functional NVIDIA GPU for real steps |
 | **VRAM** | RTX-class GPU with **≥14 GB** recommended for full `EnsembleBrain` |
 | **CPU-only** | Package loads and runs CPU tests; GPU constructors/`step!` need a device |
@@ -39,7 +39,7 @@ julia --project -e 'using Pkg; Pkg.instantiate()'
 
 ```julia
 using Pkg
-Pkg.add(url="https://github.com/Limen-Neural/LiquidCortex.jl")
+Pkg.add(url="https://github.com/rmems/LiquidCortex.jl")
 ```
 
 > Registry `Pkg.add("LiquidCortex")` may not resolve until published to a registry; prefer the Git URL or a local clone for now.

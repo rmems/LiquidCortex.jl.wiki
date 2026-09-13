@@ -19,8 +19,8 @@ LiquidCortex.jl/
 ├── docs/
 │   └── logo.png
 ├── .github/workflows/
-│   ├── ci.yml               # Julia 1.10/1.11/1.12 smoke tests
-│   ├── codecov.yml          # Coverage upload (Julia 1.11)
+│   ├── ci.yml               # Julia 1.13 CPU smoke tests
+│   ├── codecov.yml          # Coverage upload (Julia 1.13)
 │   ├── sentry-release.yml   # Release create/finalize on main
 │   └── sentry.yml           # PR Sentry preflight
 ├── Project.toml             # name LiquidCortex, version 0.2.0
