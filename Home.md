@@ -40,7 +40,7 @@ LiquidCortex provides a production-grade CUDA LSM with OU-SDE membrane dynamics,
 
 ## Ecosystem Role
 
-LiquidCortex is the **cortical reservoir** layer in the Limen-Neural stack: it turns continuous time-series into high-dimensional spike-driven readouts that downstream systems can gate, size, or train against.
+LiquidCortex is the **cortical reservoir** layer in the Limen-Neural research stack (now maintained under `rmems`): it turns continuous time-series into high-dimensional spike-driven readouts that downstream systems can gate, size, or train against.
 
 | Layer | Responsibility | Entity |
 |-------|----------------|--------|
