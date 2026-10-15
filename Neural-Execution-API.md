@@ -4,120 +4,96 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Detailed call surface for production SparseBrain / EnsembleBrain paths.
+Call signatures grounded in `src/sparse_brain.jl` and `src/brain_lifecycle.jl`.
 
 ## Constructors
 
-### `SparseBrain`
-
 ```julia
-SparseBrain(tau_m::Float32; n_in::Int=14, n_out::Int=16, name::String="default") -> SparseBrain
+BrainConfig(; N=65_536, conn_prob=0.01, spectral_radius=0.9f0,
+             dt=1.0f0, hist_depth=1000, cov_subsample=8192,
+             v_rest=-65f0, v_thresh=-50f0, v_reset=-70f0, sigma=2f0,
+             refrac_t=5, tau_trace=20f0, w_max=1f0,
+             inhibition_gain=15f0, max_inhibition=3f0,
+             rng=Random.default_rng())
+
+SparseBrain(tau_m::Real; cfg::BrainConfig=BrainConfig(),
+            n_in::Int=14, n_out::Int=16, name::AbstractString="default")
+
+EnsembleBrain(; n_in::Int=14, n_out::Int=16,
+              cfg::BrainConfig=BrainConfig(),
+              taus=LOBE_TAUS,          # [10, 25, 50, 100]
+              weights=LOBE_WEIGHTS,    # [0.4, 0.3, 0.2, 0.1]
+              names=nothing)
 ```
 
-| Arg | Type | Default | Notes |
-|-----|------|---------|-------|
-| `tau_m` | `Float32` | required | Membrane τ_m (ms) |
-| `n_in` | `Int` | 14 | Input dimension; must be > 0 |
-| `n_out` | `Int` | 16 | Output dimension; must be > 0 |
-| `name` | `String` | `"default"` | Logging label |
+- `tau_m` must be positive and finite; stored as `Float32`.
+- `n_in` / `n_out` must be positive.
+- Default-size constructions require CUDA and ≥14 GB VRAM (`_require_cuda`).
+- `BrainConfig.rng` must be a **host** RNG; device noise is `use_device_noise=true` on `step!`.
 
-**Requires** CUDA. Throws `ArgumentError` on non-positive dims. Allocates sparse W, dense I/O weights, state, and history on GPU.
-
-### `EnsembleBrain`
+## `step!` (SparseBrain)
 
 ```julia
-EnsembleBrain(; n_in::Int=14, n_out::Int=16) -> EnsembleBrain
+step!(brain::SparseBrain, u::CuVector{Float32}; kwargs...)
+step!(brain::SparseBrain, u::AbstractVector; kwargs...)  # uploaded via u_buf
 ```
 
-Creates 4 lobes with τ_m ∈ {10, 25, 50, 100} ms and aggregation weights {0.4, 0.3, 0.2, 0.1}. Prints VRAM summary after sync.
+Keywords (defaults):
 
-## Stepping
+| Keyword | Default | Notes |
+|---------|---------|-------|
+| `inhibition` | `0.0f0` | Clamped to `[0, max_inhibition]`; raises threshold |
+| `reflex_eta` | `ETA` (`0.001`) | Hebbian rate for `W_out` |
+| `plasticity` | `:readout_only` | Also `:recurrent_stdp`, `:none` |
+| `recurrent_eta` | `1.0f-4` | Used when `:recurrent_stdp` |
+| `sync` | `true` | End-of-step `CUDA.synchronize` |
+| `record_history` | `true` | Circular spike history write |
 
-### SparseBrain
+Mis-sized `u` or unknown plasticity throws `LiquidCortexValidationError`. Freed brains are rejected.
+
+## `ensemble_step!` / `step!(::EnsembleBrain)`
 
 ```julia
-step!(brain::SparseBrain, u::CuVector{Float32};
-      inhibition::Real=0.0f0,
-      reflex_eta::Real=ETA) -> nothing
+ensemble_step!(eb, u; inhibition=0, reflex_eta=ETA, reflex_signal=0,
+               plasticity=:readout_only, recurrent_eta=1f-4,
+               sync=true, record_history=true, use_device_noise=false)
+step!(eb::EnsembleBrain, u; …)  # forwards to ensemble_step!
 ```
 
-| Arg | Requirement |
-|-----|-------------|
-| `u` | `length(u) == brain.n_in` or `DimensionMismatch` |
-| `inhibition` | Converted to Float32; clamped to `[0, MAX_INHIBITION]` internally |
-| `reflex_eta` | Learning rate for the 10-tick `W_out` Hebb update |
+- Same `u` and `inhibition` to every lobe.
+- `|reflex_signal| > 0.1` → Fast lobe (shortest τ_m) uses `reflex_eta * 5`.
+- Clocks commit together after aggregate; desync / poison → `EnsembleDesynchronizedError`.
 
-On exception: best-effort Sentry capture, then rethrow.
-
-### EnsembleBrain
+## Outputs and inspection
 
 ```julia
-ensemble_step!(eb::EnsembleBrain, u::CuVector{Float32};
-               inhibition::Real=0.0f0,
-               reflex_eta::Real=ETA,
-               reflex_signal::Real=0.0f0) -> nothing
-
-step!(eb::EnsembleBrain, u::CuVector{Float32};
-      inhibition=0.0f0, reflex_eta=ETA, reflex_signal=0.0f0) -> nothing
+get_output(brain)::Vector{Float32}
+get_ensemble_output(eb)::Vector{Float32}
+spikes(brain) / membrane(brain) / traces(brain)  # host copies
+diagnostics(brain)::String
+ensemble_diagnostics(eb)::String
+compute_reservoir_covariance(brain)   # throws until hist_full
+compute_reservoir_covariance!(brain)  # alias
 ```
 
-`step!` on an ensemble **forwards** to `ensemble_step!`. When `|reflex_signal| > 0.1`, Fast lobe uses `5 * reflex_eta`.
-
-## Readouts
+## Lifecycle
 
 ```julia
-get_output(brain::SparseBrain) -> Vector{Float32}         # length n_out
-get_ensemble_output(eb::EnsembleBrain) -> Vector{Float32} # length n_out
+reset!(brain; keep_weights=true)   # keep_weights=false → LiquidCortexValidationError (#57)
+reset!(eb; keep_weights=true)      # also clears eb.desynchronized
+free!(brain)                       # release GPU buffers; sets freed=true
+free!(eb)
 ```
 
-Both copy from GPU to host via `Array(...)`.
+## Errors
 
-## Covariance
-
-```julia
-compute_reservoir_covariance!(brain::SparseBrain)
-# -> nothing  if !hist_full
-# -> (C::CuMatrix, indices::Vector{Int}) otherwise
-```
-
-See [STDP and Covariance](STDP-and-Covariance).
-
-## Diagnostics
-
-```julia
-diagnostics(brain::SparseBrain) -> String
-# [brain] tick=… spikes=… rate=…% V_thresh=… W_out_norm=…
-
-ensemble_diagnostics(eb::EnsembleBrain) -> String
-# [Fast:τ=10] tick=… rate=…% W=… | [Medium:…] | …
-```
-
-## Minimal Example
-
-```julia
-using LiquidCortex, CUDA
-
-brain = SparseBrain(20.0f0; n_in=8, n_out=4, name="api")
-u = CUDA.randn(Float32, 8)
-for _ in 1:100
-    step!(brain, u; inhibition=0.2f0)
-end
-y = get_output(brain)
-@assert length(y) == 4
-
-eb = EnsembleBrain(n_in=8, n_out=4)
-ensemble_step!(eb, u; inhibition=0.1f0, reflex_signal=0.2f0)
-ye = get_ensemble_output(eb)
-```
-
-## Related
-
-- [Input Interface](Input-Interface)
-- [SparseBrain and EnsembleBrain](SparseBrain-and-EnsembleBrain)
-- [Public API](Public-API)
+| Type | When |
+|------|------|
+| `LiquidCortexValidationError` | Bad kwargs, wrong `length(u)`, covariance before history wrap, `keep_weights=false` |
+| `EnsembleDesynchronizedError` | Lobe `tick_count` mismatch or poisoned prior ensemble step |
 
 ---
 
-*Last updated: July 28, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `4e2698c` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*

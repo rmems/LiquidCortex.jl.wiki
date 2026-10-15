@@ -4,42 +4,25 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-How to validate LiquidCortex after install or during PR work.
+## How to validate
 
-## Quick Commands
+| Path | Command / note |
+|------|----------------|
+| Unit / integration | `julia --project -e 'using Pkg; Pkg.test()'` |
+| Coverage | `Pkg.test(; coverage=true)` |
+| GPU smoke script | `julia --project examples/brain_standalone.jl` (needs CUDA) |
+| Docs | `julia --project=docs docs/make.jl` (CPU-buildable; examples not doctested) |
 
-```bash
-# Full suite
-julia --project -e 'using Pkg; Pkg.test()'
-
-# Coverage
-julia --project -e 'using Pkg; Pkg.test(; coverage=true)'
-
-# Standalone GPU smoke (requires CUDA device)
-julia --project examples/brain_standalone.jl
-```
+CPU tests always run. GPU blocks gate on `LiquidCortex._cuda_available[]`.
 
 ## Child Pages
 
-| Page | Content |
-|------|---------|
-| [Test Suite](Test-Suite) | `test/runtests.jl` structure, CPU vs GPU branches |
-| [Standalone Example](Standalone-Example) | `examples/brain_standalone.jl` walkthrough |
-
-## Environments
-
-| Environment | Expected behavior |
-|-------------|-------------------|
-| **GitHub Actions** | CPU tests pass; GPU tests skipped |
-| **Cursor Cloud / CPU VM** | Same — no CUDA; suite still green |
-| **Local RTX workstation** | GPU tests + standalone example exercise SparseBrain / EnsembleBrain / Reference LSM |
-
-## Quality Bar
-
-See [Infrastructure](Infrastructure) and repo `REVIEW.md` / `AGENTS.md` for PR checklist items (export purity, SHA-pinned Actions, no domain symbols).
+- [Test Suite](Test-Suite) — `runtests.jl` structure
+- [Standalone Example](Standalone-Example) — `brain_standalone.jl`
+- [Continuous Integration](Continuous-Integration)
 
 ---
 
-*Last updated: July 28, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `4e2698c` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*

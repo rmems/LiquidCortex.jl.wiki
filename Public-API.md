@@ -1,39 +1,43 @@
-# Public API Reference
+# Public API
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-All public symbols are exported from the `LiquidCortex` module in `src/LiquidCortex.jl`.
+Exports from `src/LiquidCortex.jl` (ground truth: the `export` list).
 
-## Exported Surface
+## Types and Errors
 
-```julia
-export SparseBrain, EnsembleBrain
-export step!, ensemble_step!, get_output, get_ensemble_output
-export compute_reservoir_covariance!, diagnostics, ensemble_diagnostics
-```
+| Symbol | Role | Detail page |
+|--------|------|-------------|
+| `BrainConfig` | Reservoir hyperparameters | [SparseBrain and EnsembleBrain](SparseBrain-and-EnsembleBrain) |
+| `SparseBrain` | Single sparse lobe | [SparseBrain and EnsembleBrain](SparseBrain-and-EnsembleBrain) |
+| `EnsembleBrain` | Multi-lobe ensemble | [SparseBrain and EnsembleBrain](SparseBrain-and-EnsembleBrain) |
+| `LiquidCortexValidationError` | Bad kwargs / input size / incomplete history | [Neural Execution API](Neural-Execution-API) |
+| `EnsembleDesynchronizedError` | Lobe clock mismatch or poisoned ensemble | [Neural Execution API](Neural-Execution-API) |
 
-| Symbol | Category | Page |
-|--------|----------|------|
-| `SparseBrain` | Type / constructor | [Neural Execution API](Neural-Execution-API) |
-| `EnsembleBrain` | Type / constructor | [Neural Execution API](Neural-Execution-API) |
-| `step!` | Execution | [Neural Execution API](Neural-Execution-API) |
-| `ensemble_step!` | Execution | [Neural Execution API](Neural-Execution-API) |
-| `get_output` | Readout | [Neural Execution API](Neural-Execution-API) |
-| `get_ensemble_output` | Readout | [Neural Execution API](Neural-Execution-API) |
-| `compute_reservoir_covariance!` | Stats | [STDP and Covariance](STDP-and-Covariance) |
-| `diagnostics` | Observability | [Neural Execution API](Neural-Execution-API) |
-| `ensemble_diagnostics` | Observability | [Neural Execution API](Neural-Execution-API) |
+## Execution
+
+| Symbol | Role |
+|--------|------|
+| `step!` | SparseBrain or EnsembleBrain timestep (`CommonSolve`) |
+| `ensemble_step!` | Step all lobes and aggregate |
+| `get_output` / `get_ensemble_output` | Copy readout to host |
+| `spikes` / `membrane` / `traces` | Host copies of spike state, `V`, eligibility traces |
+| `compute_reservoir_covariance` | Subsampled covariance (throws until history full) |
+| `compute_reservoir_covariance!` | Read-only alias of the above |
+| `diagnostics` / `ensemble_diagnostics` | Status strings |
+| `reset!` / `free!` | Rewind state / release GPU buffers |
+| `run_lsm_step` / `run_lsm_step_str` | Dense reference LSM |
+| `ETA` / `MAX_INHIBITION` | Default `reflex_eta` (`0.001`) and inhibition clamp (`3`) |
+| `REF_N` / `REF_IN_DEFAULT` / `REF_OUT_DEFAULT` | Reference LSM size defaults (2048 / 16 / 16) |
 
 ## Not Exported (but useful)
 
 | Symbol | Notes |
 |--------|-------|
 | `LiquidCortex._cuda_available` | `Ref{Bool}` — gate GPU work |
-| `LiquidCortex.run_lsm_step` / `run_lsm_step_str` | Reference LSM entrypoints |
-| `LiquidCortex._init_ref_lsm!` | Manual reference init |
-| Constants (`N`, `ETA`, `V_THRESH`, …) | Module-level in `sparse_brain.jl` |
+| Module constants (`N`, `CONN_PROB`, `LOBE_TAUS`, …) | Defaults in `sparse_brain.jl` |
 
 ## Explicitly Removed (PR #12)
 
@@ -45,6 +49,10 @@ These **must not** appear in `names(LiquidCortex)`:
 
 Tests enforce their absence. Use generic vectors; see [Input Interface](Input-Interface).
 
+## Documenter site
+
+Docstrings for every exported name: [https://rmems.github.io/LiquidCortex.jl/dev/](https://rmems.github.io/LiquidCortex.jl/dev/) (`docs/src/api.md`).
+
 ## Child Pages
 
 - [Neural Execution API](Neural-Execution-API) — signatures, types, examples
@@ -52,6 +60,6 @@ Tests enforce their absence. Use generic vectors; see [Input Interface](Input-In
 
 ---
 
-*Last updated: July 28, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `4e2698c` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*

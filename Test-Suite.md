@@ -1,72 +1,49 @@
-# Test Suite (`test/runtests.jl`)
+# Test Suite
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-## Architecture
+Single entry: `test/runtests.jl`.
 
-Single file test suite under `@testset "LiquidCortex"`.
+## CPU testsets (always run)
 
-### Always-on (CPU)
+- Package load
+- Public API exports
+- Removed domain symbols absent (`MarketPulse`, …)
+- Plasticity mode validation
+- `reset!` kwargs (`keep_weights=false` rejected)
+- SparseBrain constructor validation / CUDA guard fails fast
+- `_require_cuda` messaging / VRAM floor messaging
+- BrainConfig defaults, validation, RNG isolation
+- Host-side reservoir kernels (pair STDP, readout Hebbian, CSC, inhibition, aggregation)
+- Lifecycle frees host step! input buffer
+- Ensemble clock desync detection
+- Reference LSM dimension validation (and GPU-gated reference cases when CUDA present)
 
-| Testset | Asserts |
-|---------|---------|
-| Package loads | Module defined |
-| Public API is exported | All 9 public symbols in `names(LiquidCortex; all=false)` |
-| Removed domain symbols are NOT exported | No `MarketPulse`, `decode_market_pulse`, `pulse_to_input` |
+## GPU testsets (when `_cuda_available[]`)
 
-### GPU-gated (`if LiquidCortex._cuda_available[]`)
+- Default-size and custom-dim SparseBrain / EnsembleBrain
+- `BrainConfig` small `N` + covariance
+- Seeded reproducibility
+- Custom lobe count + small `N`
+- Inhibition + plasticity modes (`:none`, `:readout_only`, `:recurrent_stdp`)
+- Failed `step!` does not commit tick/history
+- `record_history=false`, `sync=false`, `use_device_noise=true`
+- Pair STDP LTP/LTD on a known edge
 
-| Testset | Coverage |
-|---------|----------|
-| Reference LSM lazy initialization | clear state → first `run_lsm_step` inits; sizes match defaults |
-| Reference LSM custom dimensions | `_init_ref_lsm!(n_in=8, n_out=4)` + step |
-| Reference LSM dimension validation | `ArgumentError` on zero dims; `DimensionMismatch` on wrong input length |
-| Reference LSM string output | `run_lsm_step_str` CSV parts |
-| SparseBrain default dims | τ_m, tick_count, n_in=14, n_out=16 |
-| SparseBrain custom dims | n_in/n_out wiring, `W_in` columns |
-| EnsembleBrain default / custom dims | 4 lobes, shared dims |
-| `step!` with generic inhibition | tick advances; `v_thresh_dynamic > V_THRESH` |
-| `ensemble_step!` with generic inhibition | output length matches n_out |
+GPU cases often use small `N` (e.g. 128) so a 4-lobe ensemble fits CI VRAM; one default-size SparseBrain case still exercises full `N`.
 
-When CUDA is unavailable: log skip + `@test_skip`.
-
-## Reference LSM Isolation Helpers
-
-Tests use snapshot / clear / restore helpers so reference module globals do not leak between cases:
-
-- `snapshot_reference_lsm_state()`
-- `clear_reference_lsm_state!()`
-- `restore_reference_lsm_state!(state)`
-
-Wrapped in `try` / `finally` around each reference testset.
-
-## Public Symbol Checklist
-
-Exported:
-
-```text
-SparseBrain, EnsembleBrain,
-step!, ensemble_step!, get_output, get_ensemble_output,
-compute_reservoir_covariance!, diagnostics, ensemble_diagnostics
-```
-
-## Running Locally
+## Running
 
 ```bash
 julia --project -e 'using Pkg; Pkg.test()'
 ```
 
-On GPU hosts, expect full SparseBrain construction (can take noticeable time and VRAM for EnsembleBrain tests).
-
-## Related
-
-- [Standalone Example](Standalone-Example)
-- [Continuous Integration](Continuous-Integration)
+See [Continuous Integration](Continuous-Integration) for Julia 1.13 CPU and self-hosted GPU workflows.
 
 ---
 
-*Last updated: July 28, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `4e2698c` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*

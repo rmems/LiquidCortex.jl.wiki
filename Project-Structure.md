@@ -9,84 +9,72 @@
 ```text
 LiquidCortex.jl/
 ├── src/
-│   ├── LiquidCortex.jl      # Module entry, __init__, exports, Sentry helper
-│   ├── sparse_brain.jl      # SparseBrain, EnsembleBrain, step!, STDP, covariance
+│   ├── LiquidCortex.jl      # Module entry, __init__, exports, CUDA guard
+│   ├── sparse_brain.jl      # BrainConfig, SparseBrain, EnsembleBrain, step!, STDP
+│   ├── brain_lifecycle.jl   # reset!, free!
 │   └── reference_lsm.jl     # 2,048-neuron dense reference LSM (lazy GPU state)
 ├── test/
-│   └── runtests.jl          # CPU export checks + CUDA-gated GPU tests
+│   └── runtests.jl          # CPU export/kernel checks + CUDA-gated GPU tests
 ├── examples/
-│   └── brain_standalone.jl  # Hardware validation script
+│   └── brain_standalone.jl  # GPU smoke script
 ├── docs/
-│   └── logo.png
-├── .github/workflows/
-│   ├── ci.yml               # Julia 1.13 CPU smoke tests
-│   ├── codecov.yml          # Coverage upload (Julia 1.13)
-│   ├── sentry-release.yml   # Release create/finalize on main
-│   └── sentry.yml           # PR Sentry preflight
-├── Project.toml             # name LiquidCortex, version 0.2.0
-├── AGENTS.md / REVIEW.md    # Agent and PR checklists
-└── .env.example             # Sentry local template
+│   ├── make.jl              # Documenter.jl site
+│   └── src/                 # index.md, api.md
+├── .github/
+│   ├── workflows/
+│   │   ├── ci.yml           # Julia 1.13 CPU smoke + Codecov
+│   │   ├── gpu-ci.yml       # Self-hosted GPU suite
+│   │   ├── documentation.yml
+│   │   ├── TagBot.yml
+│   │   └── CompatHelper.yml
+│   ├── ci-manifest/         # CI-only Manifest.toml (Julia 1.13)
+│   ├── CODEOWNERS
+│   ├── dependabot.yml
+│   └── ISSUE_TEMPLATE / PULL_REQUEST_TEMPLATE
+├── Project.toml             # name LiquidCortex, version 0.2.0, CUDA=6
+├── CHANGELOG.md
+├── AGENTS.md
+├── CONTRIBUTING.md / SECURITY.md / REVIEW.md
+├── codecov.yml
+├── .JuliaFormatter.toml
+└── .env.example             # Local env template (no Sentry vars)
 ```
 
-## Module Entry (`src/LiquidCortex.jl`)
+## Module Load Path
 
-On load the package:
+`src/LiquidCortex.jl`:
 
-1. Defines `const _cuda_available = Ref{Bool}(false)` and `_sentry_enabled`.
-2. In `__init__()`:
-   - Sets `_cuda_available[] = CUDA.functional()`.
-   - If `ENV["SENTRY_DSN"]` is non-empty, initializes Sentry with release tag `LiquidCortex.jl@<version>` and package tags.
-3. Includes `sparse_brain.jl` then `reference_lsm.jl`.
-4. Exports the public API only (no domain-specific symbols).
+1. `using CUDA`, `CommonSolve`, `PrecompileTools`; `import CommonSolve: step!`
+2. Defines `_cuda_available::Ref{Bool}` and `__init__` (sets flag from `CUDA.functional()`)
+3. Defines `LiquidCortexValidationError` and `_require_cuda` (optional ≥14 GB VRAM floor for default `N`)
+4. `include("sparse_brain.jl")` → `include("brain_lifecycle.jl")` → `include("reference_lsm.jl")`
+5. Exports the public API
+6. `@compile_workload` warms validators and (if CUDA functional) method signatures — **does not** construct default-size brains
 
 ### Deferred GPU Allocation
 
-Structs and functions are defined at load time, but **GPU allocations happen in constructors / first use**, not at `using LiquidCortex`. That means:
+- Types and API are defined on CPU-only hosts.
+- Constructing `SparseBrain` / `EnsembleBrain` or calling `run_lsm_step` calls `_require_cuda` and fails immediately if no device (no multi-GB host COO draw).
+- Default-size constructions also enforce a ≥14 GB VRAM floor.
+- Reference LSM allocates GPU state on first `run_lsm_step`.
 
-- CPU-only machines load cleanly (CI smoke tests pass without a GPU).
-- `SparseBrain` / `EnsembleBrain` construction requires a working CUDA device.
-- Reference LSM state globals start as `nothing` and allocate on first `run_lsm_step` (or explicit `_init_ref_lsm!`).
+## Source Responsibilities
 
-Always gate GPU work with:
+| File | Role |
+|------|------|
+| `LiquidCortex.jl` | Module, CUDA flag, validation error, exports, precompile |
+| `sparse_brain.jl` | `BrainConfig`, lobes, ensemble, step kernels, covariance |
+| `brain_lifecycle.jl` | `reset!`, `free!`, freed-buffer guards |
+| `reference_lsm.jl` | Dense 2k tanh reservoir |
 
-```julia
-if LiquidCortex._cuda_available[]
-    # GPU path
-end
-```
+## Related
 
-### Sentry Capture Policy
-
-`_capture_runtime_exception` wraps failures in `step!` / `ensemble_step!`:
-
-- No-op when Sentry is disabled.
-- Schedules `Sentry.capture_exception` on a task and waits at most ~50 ms (`timedwait` with small `pollint`).
-- Never blocks the rethrow path on a full Sentry queue (avoids hanging the simulation).
-
-## Architecture Map (source → responsibility)
-
-| File | Responsibility |
-|------|----------------|
-| `LiquidCortex.jl` | Module, flags, exports, Sentry init/capture |
-| `sparse_brain.jl` | Production sparse LSM + ensemble + STDP + covariance |
-| `reference_lsm.jl` | Dense 2k prototype with tanh dynamics |
-
-## Design Rules (from AGENTS.md / REVIEW.md)
-
-- No domain-specific market/mining/telemetry code in core (removed PR #12).
-- Generic inhibition: caller provides `inhibition::Real` and optional `reflex_signal`.
-- Configurable `n_in` / `n_out` on constructors (defaults 14 / 16 for SparseBrain; 16 / 16 for reference LSM).
-- GPU tests must be gated by `_cuda_available[]`.
-- Pin GitHub Actions to full commit SHAs; pure markdown in README (no inline HTML).
-
-## Next Steps
-
-- [Core Architecture](Core-Architecture)
 - [Public API](Public-API)
+- [Neural Execution API](Neural-Execution-API)
 - [Infrastructure](Infrastructure)
 
 ---
 
-*Last updated: July 28, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `4e2698c` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*

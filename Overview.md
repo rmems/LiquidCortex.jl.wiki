@@ -12,33 +12,30 @@ This page is the historical landing stub for the Devin wiki outline. The living 
 |------|---------|
 | [Home](Home) | High-level intro, ecosystem role, API at a glance |
 | [Getting Started](Getting-Started) | Install, hardware, first steps |
-| [Project Structure](Project-Structure) | Repo layout, deferred GPU load, Sentry init |
-| [Core Architecture](Core-Architecture) | LSM paradigm, two implementations |
-| [SparseBrain and EnsembleBrain](SparseBrain-and-EnsembleBrain) | Production capacity path |
+| [Project Structure](Project-Structure) | Repo layout, deferred GPU load |
+| [Core Architecture](Core-Architecture) | LSM paradigm, two implementations, Mermaid step flow |
+| [SparseBrain and EnsembleBrain](SparseBrain-and-EnsembleBrain) | Production capacity path + BrainConfig |
 | [Inhibition and Reflex Gating](Inhibition-and-Reflex-Gating) | Threshold + flash-learning |
-| [STDP and Covariance](STDP-and-Covariance) | Plasticity and subsampled covariance |
+| [STDP and Covariance](STDP-and-Covariance) | Plasticity modes and subsampled covariance |
 | [Reference LSM](Reference-LSM) | 2,048 dense prototype |
 | [Public API](Public-API) | Export surface |
-| [Neural Execution API](Neural-Execution-API) | Signatures and examples |
+| [Neural Execution API](Neural-Execution-API) | Signatures and lifecycle |
 | [Input Interface](Input-Interface) | Generic signal protocol |
 | [Infrastructure](Infrastructure) | DevOps hub |
-| [Continuous Integration](Continuous-Integration) | Julia matrix CI |
-| [Code Coverage](Code-Coverage) | Codecov workflow |
-| [Sentry Release Automation](Sentry-Release-Automation) | Releases + preflight + SDK |
+| [Continuous Integration](Continuous-Integration) | Julia 1.13 CPU + GPU CI |
+| [Code Coverage](Code-Coverage) | Codecov via ci.yml |
+| [Sentry Release Automation](Sentry-Release-Automation) | Removed — historical note |
 | [Testing and Examples](Testing-and-Examples) | How to validate |
 | [Test Suite](Test-Suite) | `runtests.jl` detail |
 | [Standalone Example](Standalone-Example) | `brain_standalone.jl` |
 | [Glossary](Glossary) | Terms and constants |
 
-## Devin outline (source)
+## Devin outline (cross-check)
 
-The original Devin wiki outline for `Limen-Neural/LiquidCortex.jl` listed the same topic tree (Overview → Getting Started → Project Structure → Core Architecture → API → Infrastructure → Testing → Glossary). Content here is grounded in package `main` at tip `4e2698c`, not domain-specific pre–PR #12 code.
-
-Devin org wiki (if available in your org):  
-`https://app.devin.ai/.../wiki/Limen-Neural/LiquidCortex.jl?branch=main`
+Devin DeepWiki for `rmems/LiquidCortex.jl` covers Overview → Core Reservoir Engine (SparseBrain, EnsembleBrain, lifecycle, reference LSM) → Observability → Testing → CI/CD → Glossary. Content here is grounded in package `main` at tip `c0ff867`, not pre–PR #12 domain code. Devin is a cross-check only; **code always wins**.
 
 ---
 
-*Last updated: July 28, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `4e2698c` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*

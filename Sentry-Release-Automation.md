@@ -1,82 +1,31 @@
-# Sentry Release Automation
+# Sentry Release Automation (Removed)
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Two workflows plus optional runtime SDK integration.
+## Status
 
-## Runtime Capture (`Sentry.jl`)
+**Sentry integration has been removed from LiquidCortex.jl** (CHANGELOG “Removed”; merge via PR #79 / `ci: remove Sentry integration entirely`).
 
-When `ENV["SENTRY_DSN"]` is set at `__init__` time:
+Removed surface (no longer in `main`):
 
-- `Sentry.init(dsn; release="LiquidCortex.jl@<pkgversion>")`
-- Tags: `package`, `version`, `julia_version`
-- `_sentry_enabled[] = true`
+- `Sentry.jl` dependency and `enable_telemetry!`
+- Runtime capture helpers in `__init__` / `step!`
+- `.github/workflows/sentry.yml` and `sentry-release.yml`
+- Sentry env vars in `.env.example` (`SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, org/project)
 
-`step!` / `ensemble_step!` call `_capture_runtime_exception` on failure:
+Current `.env.example` is a blank local template with no Sentry keys. Package deps do **not** include Sentry.
 
-- Async capture; max ~50 ms wait so a full Sentry channel never stalls rethrow.
-- Accepts any thrown value (`@nospecialize`) to avoid MethodError on non-`Exception` throws.
+## What to use instead
 
-## Workflow: Sentry Release
+- CI failure visibility: GitHub Actions ([Continuous Integration](Continuous-Integration), [Infrastructure](Infrastructure))
+- Exception handling: catch `LiquidCortexValidationError` and `EnsembleDesynchronizedError` in callers (the latter is documented as caller-handled, not an internal fault)
 
-File: `.github/workflows/sentry-release.yml`
-
-| Trigger | Notes |
-|---------|-------|
-| `push` to `main` | Primary release path |
-| `workflow_dispatch` | Manual |
-
-Env: `SENTRY_ORG=limen-neural`, `SENTRY_PROJECT=liquidcortex`, token from secrets.
-
-Behavior:
-
-1. If `SENTRY_AUTH_TOKEN` empty → **skip with warning** (does not fail the repo).
-2. Else checkout (`fetch-depth: 0`), optional `.env` override load, install **sentry-cli 3.4.0** with **pinned SHA-256** checksum.
-3. `releases new` / `set-commits --auto` / `finalize` for version `liquidcortex@<short-sha>`.
-
-## Workflow: Sentry Preflight
-
-File: `.github/workflows/sentry.yml` — **Sentry Preflight**
-
-| Trigger | Notes |
-|---------|-------|
-| `pull_request` | Same-repo only (`if` skips fork PRs where secrets are unavailable) |
-| `workflow_dispatch` | Manual |
-
-Fails if `SENTRY_AUTH_TOKEN` missing on eligible runs. Installs the same pinned sentry-cli, runs `sentry-cli info` and verifies project listing.
-
-## Local Secrets Template
-
-`.env.example` (copy to `.env`, gitignored):
-
-```bash
-SENTRY_AUTH_TOKEN=
-SENTRY_DSN=
-SENTRY_ORG=limen-neural
-SENTRY_PROJECT=liquidcortex
-```
-
-Generate tokens in the limen-neural Sentry org UI (see comments in `.env.example`).
-
-## Integrity
-
-sentry-cli Linux x86_64 **3.4.0** expected SHA-256 (in workflow):
-
-```text
-803556dd09de4fe54639c4d2e696315fd5a67dda3f8fe8dfe52a942ead5a2ae1
-```
-
-Do not fetch checksums from untrusted registries at install time; pin in-repo.
-
-## Related
-
-- [Infrastructure](Infrastructure)
-- [Project Structure](Project-Structure) (capture policy)
+This page is kept so existing wiki links do not 404.
 
 ---
 
-*Last updated: July 28, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `4e2698c` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*

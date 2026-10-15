@@ -1,61 +1,39 @@
-# Continuous Integration (GitHub Actions)
+# Continuous Integration
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Workflow: `.github/workflows/ci.yml` — **CI (Julia)**.
+## CPU smoke — `.github/workflows/ci.yml`
 
-## Triggers
+- **Runner:** `ubuntu-latest`
+- **Julia:** matrix `['1.13']` only
+- **Concurrency:** cancel in-progress on non-`main` / non-`release/*` refs
+- **Steps:** checkout → setup-julia → cache → pin CI Manifest → optional lockfile refresh for Dependabot/CompatHelper PRs → instantiate → `Pkg.test(; coverage=true)` → `julia-processcoverage` → Codecov upload
 
-- `push` to `main` and `release/*`
-- `pull_request` to any branch
+`Project.toml` declares `julia = "1.10, 1.11, 1.12"` which resolves to `[1.10, 2.0)` and therefore admits 1.13; CI never builds 1.10/1.11.
 
-## Concurrency
+## GPU suite — `.github/workflows/gpu-ci.yml`
 
-```yaml
-group: ci-julia-${{ github.workflow }}-${{ github.ref }}
-cancel-in-progress: true
-```
+- **Runner labels:** `self-hosted`, `Linux`, `X64`, `gpu`
+- **Julia:** job name asserts host Julia **1.13**
+- **Security:** fork PRs skipped (`head.repo` must equal this repository)
+- **Concurrency:** per-ref group; does not cancel `main`/`release/*` pushes
+- Pins the same CI Manifest; timeout 60 minutes
 
-Permissions: `contents: read`.
+## Related bots
 
-## Matrix
-
-| Dimension | Values |
-|-----------|--------|
-| Julia | **1.13** (the only version CI builds) |
-| Runner | `ubuntu-latest` |
-| `fail-fast` | **false** (all versions report) |
-
-Job title: `Julia ${{ matrix.julia-version }} — CPU smoke tests`.
-
-## Steps
-
-1. **Checkout** — `actions/checkout` (SHA-pinned).
-2. **Set up Julia** — `julia-actions/setup-julia` with matrix version.
-3. **Cache** — `julia-actions/cache`.
-4. **Instantiate** — `Pkg.instantiate(); Pkg.precompile()` under `--project=.`.
-5. **Run tests** — `Pkg.test()`.
-6. **Doctests (optional)** — `Pkg.test(; test_args=["doctest"])` with `continue-on-error: true`.
-
-## Scope: CPU Smoke
-
-GitHub-hosted runners typically **do not** expose an NVIDIA GPU. The suite:
-
-- Always runs package-load and export-integrity tests.
-- Skips the GPU block when `!LiquidCortex._cuda_available[]` (logs skip).
-
-GPU paths (`SparseBrain` construction, `step!`, cuSPARSE) must be validated on a machine with CUDA (local workstation or GPU CI if added later).
+- TagBot, CompatHelper, Dependabot (Julia ecosystem)
+- Documentation workflow for Documenter.jl
 
 ## Related
 
 - [Code Coverage](Code-Coverage)
-- [Test Suite](Test-Suite)
 - [Infrastructure](Infrastructure)
+- [Test Suite](Test-Suite)
 
 ---
 
-*Last updated: July 28, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `4e2698c` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*

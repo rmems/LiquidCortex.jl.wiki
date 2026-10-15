@@ -10,9 +10,10 @@ LiquidCortex implements a **Liquid State Machine (LSM)**: a high-dimensional rec
 
 Key properties:
 
-- Fixed or slowly plastic recurrent weights provide fading memory.
+- Fixed or slowly plastic recurrent weights provide fading memory (default path freezes recurrent `W`).
 - Different membrane time constants capture multi-scale temporal structure.
 - Sparse connectivity keeps large reservoirs GPU-feasible.
+- `BrainConfig` parameterizes size, sparsity, spectral radius, LIF biophysics, and host RNG.
 
 Primary references used in the design narrative:
 
@@ -24,10 +25,31 @@ Primary references used in the design narrative:
 
 | Implementation | File | Neurons | Connectivity | Dynamics | Use case |
 |----------------|------|---------|--------------|----------|----------|
-| **SparseBrain / EnsembleBrain** | `sparse_brain.jl` | 65,536 / lobe; 262,144 ensemble | Sparse 1% Float16 CSC | OU-SDE LIF + refractory | Production capacity |
+| **SparseBrain / EnsembleBrain** | `sparse_brain.jl` | default 65,536 / lobe; 262,144 ensemble | Sparse 1% Float16 CSC | OU-SDE LIF + refractory | Production capacity |
 | **Reference LSM** | `reference_lsm.jl` | 2,048 | Dense Float32 | tanh gain-control | Fast prototyping |
 
 Both accept generic input vectors and a scalar inhibition signal. Neither exports domain-specific pulse types (`MarketPulse` and related helpers were removed in PR #12).
+
+## Step Flow (SparseBrain)
+
+```mermaid
+flowchart TD
+  U["u: host Vector or CuVector Float32"] --> Val["validate length == n_in, plasticity kwargs"]
+  Val --> Inhib["v_thresh_dynamic = v_thresh + clamp(inhibition) * gain"]
+  Inhib --> Curr["I_rec = W * S_f16; I_ext = W_in * u; noise"]
+  Curr --> EM["Euler-Maruyama OU-SDE on non-refractory neurons"]
+  EM --> Spike["spike / reset / refractory"]
+  Spike --> Trace["eligibility traces"]
+  Trace --> Plast{"plasticity mode"}
+  Plast -->|:recurrent_stdp| STDP["pair STDP on sparse edges"]
+  Plast -->|:readout_only / not :none| Heb["Hebbian W_out every 10 ticks"]
+  Plast -->|:none| Skip["no weight updates"]
+  STDP --> Out["output = W_out * S"]
+  Heb --> Out
+  Skip --> Out
+  Out --> Hist["optional history row + clock commit"]
+  Hist --> Sync["optional CUDA.synchronize"]
+```
 
 ## Shared Mathematical Skeleton
 
@@ -53,9 +75,19 @@ y = W_out · x
 gain = 1 - 0.4 · inhibit_val
 ```
 
+This path is **not** OU-SDE; it is a dense tanh reservoir with gain-control inhibition.
+
 ## Ensemble Multi-Timescale Design
 
-`EnsembleBrain` runs four independent `SparseBrain` lobes on the **same** input each tick, then aggregates readouts with fixed weights (0.4 / 0.3 / 0.2 / 0.1). Lobes differ only in membrane τ_m, giving parallel “speeds” of liquid dynamics without training separate networks.
+`EnsembleBrain` runs independent `SparseBrain` lobes on the **same** input each tick (default four), then aggregates readouts with fixed weights (default 0.4 / 0.3 / 0.2 / 0.1). Lobes differ in membrane τ_m. Custom `taus` / `weights` / `names` are supported. Clock desynchronization or a poisoned prior step raises `EnsembleDesynchronizedError`.
+
+## Lifecycle
+
+`src/brain_lifecycle.jl` provides:
+
+- `reset!(; keep_weights=true)` — rewind neuron state, traces, history; keep weights (`keep_weights=false` rejected until #57)
+- `free!` — release GPU buffers into the CUDA.jl pool; subsequent ops assert not freed
+- Ensemble `reset!` also clears the `desynchronized` poison flag (PR #83)
 
 ## Child Pages
 
@@ -70,7 +102,7 @@ gain = 1 - 0.4 · inhibit_val
 time-series / sensors
         │
         ▼
-  CuVector{Float32} (n_in)  +  inhibition / reflex_signal
+  Vector/CuVector{Float32} (n_in)  +  inhibition / reflex_signal
         │
         ▼
   SparseBrain or EnsembleBrain  ──►  Vector{Float32} (n_out)
@@ -81,6 +113,6 @@ time-series / sensors
 
 ---
 
-*Last updated: July 28, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `4e2698c` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*

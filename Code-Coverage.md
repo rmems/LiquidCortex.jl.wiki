@@ -1,59 +1,31 @@
-# Code Coverage (Codecov)
+# Code Coverage
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Workflow: `.github/workflows/codecov.yml` — **Codecov**.
+## How coverage is collected
 
-## Triggers
+Coverage runs **inside** `.github/workflows/ci.yml` on the same Julia 1.13 CPU job (`Pkg.test(; coverage=true)`), then:
 
-- `push` to `main`
-- `pull_request` (all branches)
+1. `julia-actions/julia-processcoverage` with `directories: src`
+2. `codecov/codecov-action` uploading `lcov.info` with flag `julia` and `CODECOV_TOKEN`
 
-Concurrency: `codecov-${{ github.ref }}` with cancel-in-progress. Permissions: `contents: read`.
+A separate Codecov-only workflow was folded into `ci.yml` (CHANGELOG / #69) so the suite is not executed twice.
 
-## Job Matrix
+## Config
 
-| Setting | Value |
-|---------|-------|
-| Julia | **1.13** only |
-| Runner | `ubuntu-latest` |
-| `fail-fast` | false |
+- Badge in README: Codecov graph for `rmems/LiquidCortex.jl` branch `main`
+- Repo root `codecov.yml` for Codecov settings
 
-## Steps
-
-1. Checkout (SHA-pinned).
-2. Setup Julia 1.13 + cache.
-3. `Pkg.instantiate(); Pkg.precompile()`.
-4. `Pkg.test(; coverage=true)`.
-5. **Process coverage** — `julia-actions/julia-processcoverage` with `directories: src` → produces `lcov.info`.
-6. **Upload** — `codecov/codecov-action` with:
-   - `files: lcov.info`
-   - `flags: julia`
-   - `token: ${{ secrets.CODECOV_TOKEN }}`
-   - `fail_ci_if_error: false` (upload problems do not hard-fail the job)
-
-## Policy Notes
-
-- Prefer **`julia-actions/julia-processcoverage`** over adding Coverage.jl to `Project.toml` (AGENTS.md).
-- README badge: Codecov graph for `rmems/LiquidCortex.jl` branch `main`.
-- Coverage on CPU-only runners reflects load/export paths and any non-GPU code; SparseBrain step coverage requires GPU runs.
-
-## Local Coverage
+## Local
 
 ```bash
 julia --project -e 'using Pkg; Pkg.test(; coverage=true)'
-# then process with julia-processcoverage or Coverage.jl tooling as preferred locally
 ```
-
-## Related
-
-- [Continuous Integration](Continuous-Integration)
-- [Infrastructure](Infrastructure)
 
 ---
 
-*Last updated: July 28, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `4e2698c` (main)*
+*Last updated: October 14, 2026*
+*Updated by: Wiki Keeper (Grok Bot)*
+*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*
