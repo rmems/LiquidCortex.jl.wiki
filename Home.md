@@ -16,7 +16,7 @@ LiquidCortex provides a CUDA-accelerated sparse LSM with OU-SDE membrane dynamic
 - Plasticity modes: `:readout_only` (default), `:recurrent_stdp`, `:none`
 - STDP eligibility traces + subsampled reservoir covariance
 - `reset!` / `free!` lifecycle (keep weights across trials; release GPU buffers)
-- Reference LSM — 2,048-neuron dense CUDA reservoir for rapid prototyping
+- Reference LSM — `ReferenceLSM` dense reservoir (default 2,048 neurons; CUDA, or host arrays with `gpu=false`) for rapid prototyping
 - Clean CPU load: types and API defined without a GPU; constructions/`step!` require CUDA
 
 ## Start Here
@@ -62,7 +62,8 @@ LiquidCortex is the **cortical reservoir** layer in the Limen-Neural research st
 | `compute_reservoir_covariance` / `!` | Subsampled covariance (alias) |
 | `reset!` / `free!` | Rewind state / release GPU buffers |
 | `diagnostics` / `ensemble_diagnostics` | Status strings |
-| `run_lsm_step` / `run_lsm_step_str` | Dense 2,048-neuron reference path |
+| `ReferenceLSM` / `run_lsm_step!` | Isolated dense reference reservoir and its step |
+| `run_lsm_step` / `run_lsm_step_str` | Step the process-wide default reference LSM |
 | `LiquidCortexValidationError` / `EnsembleDesynchronizedError` | Caller-facing errors |
 | `ETA` / `MAX_INHIBITION` | Default reflex η and inhibition clamp |
 
@@ -76,6 +77,6 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 21, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*
+*Package tip reference: `fe7c3ce` (`main`)*

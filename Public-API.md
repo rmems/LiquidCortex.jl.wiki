@@ -28,7 +28,9 @@ Exports from `src/LiquidCortex.jl` (ground truth: the `export` list).
 | `compute_reservoir_covariance!` | Read-only alias of the above |
 | `diagnostics` / `ensemble_diagnostics` | Status strings |
 | `reset!` / `free!` | Rewind state / release GPU buffers |
-| `run_lsm_step` / `run_lsm_step_str` | Dense reference LSM |
+| `ReferenceLSM(; n_in, n_out, N, rng, gpu)` | Isolated dense reference reservoir (default `N=2048`) |
+| `run_lsm_step!(lsm, u, inhibit)` | Step a `ReferenceLSM` |
+| `run_lsm_step` / `run_lsm_step_str` | Step the process-wide default reference LSM; `run_lsm_step_str(lsm, u, inhibit)` also takes an instance |
 | `ETA` / `MAX_INHIBITION` | Default `reflex_eta` (`0.001`) and inhibition clamp (`3`) |
 | `REF_N` / `REF_IN_DEFAULT` / `REF_OUT_DEFAULT` | Reference LSM size defaults (2048 / 16 / 16) |
 
@@ -60,6 +62,6 @@ Docstrings for every exported name: [https://rmems.github.io/LiquidCortex.jl/dev
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 21, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*
+*Package tip reference: `fe7c3ce` (`main`)*

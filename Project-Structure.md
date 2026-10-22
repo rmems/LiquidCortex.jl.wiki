@@ -12,7 +12,7 @@ LiquidCortex.jl/
 │   ├── LiquidCortex.jl      # Module entry, __init__, exports, CUDA guard
 │   ├── sparse_brain.jl      # BrainConfig, SparseBrain, EnsembleBrain, step!, STDP
 │   ├── brain_lifecycle.jl   # reset!, free!
-│   └── reference_lsm.jl     # 2,048-neuron dense reference LSM (lazy GPU state)
+│   └── reference_lsm.jl     # ReferenceLSM dense reservoir + lazy process-wide default
 ├── test/
 │   └── runtests.jl          # CPU export/kernel checks + CUDA-gated GPU tests
 ├── examples/
@@ -56,7 +56,7 @@ LiquidCortex.jl/
 - Types and API are defined on CPU-only hosts.
 - Constructing `SparseBrain` / `EnsembleBrain` or calling `run_lsm_step` calls `_require_cuda` and fails immediately if no device (no multi-GB host COO draw).
 - Default-size constructions also enforce a ≥14 GB VRAM floor.
-- Reference LSM allocates GPU state on first `run_lsm_step`.
+- The process-wide default reference LSM allocates GPU state on first `run_lsm_step`; `ReferenceLSM(; gpu=false)` uses host arrays for CPU tests.
 
 ## Source Responsibilities
 
@@ -75,6 +75,6 @@ LiquidCortex.jl/
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 21, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*
+*Package tip reference: `fe7c3ce` (`main`)*

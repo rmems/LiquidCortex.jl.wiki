@@ -19,7 +19,7 @@ Single entry: `test/runtests.jl`.
 - Host-side reservoir kernels (pair STDP, readout Hebbian, CSC, inhibition, aggregation)
 - Lifecycle frees host step! input buffer
 - Ensemble clock desync detection
-- Reference LSM dimension validation (and GPU-gated reference cases when CUDA present)
+- Reference LSM dimension validation, isolated `ReferenceLSM` instances on host arrays, and deprecated `_ref_*` accessors (GPU-gated `Independent GPU instances` when CUDA present)
 
 ## GPU testsets (when `_cuda_available[]`)
 
@@ -44,6 +44,6 @@ See [Continuous Integration](Continuous-Integration) for Julia 1.13 CPU and self
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 21, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*
+*Package tip reference: `fe7c3ce` (`main`)*

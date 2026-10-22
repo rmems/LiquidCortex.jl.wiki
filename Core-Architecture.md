@@ -26,7 +26,7 @@ Primary references used in the design narrative:
 | Implementation | File | Neurons | Connectivity | Dynamics | Use case |
 |----------------|------|---------|--------------|----------|----------|
 | **SparseBrain / EnsembleBrain** | `sparse_brain.jl` | default 65,536 / lobe; 262,144 ensemble | Sparse 1% Float16 CSC | OU-SDE LIF + refractory | Production capacity |
-| **Reference LSM** | `reference_lsm.jl` | 2,048 | Dense Float32 | tanh gain-control | Fast prototyping |
+| **Reference LSM** | `reference_lsm.jl` | 2,048 (default `N`) | Dense Float32 | tanh gain-control | Fast prototyping |
 
 Both accept generic input vectors and a scalar inhibition signal. Neither exports domain-specific pulse types (`MarketPulse` and related helpers were removed in PR #12).
 
@@ -70,12 +70,12 @@ y = W_out · S
 ### Reference LSM (prototype)
 
 ```text
-x(t+1) = tanh(gain · (W x(t) + W_in u(t)))
+x(t+1) = tanh(gain · W x(t) + W_in u(t))
 y = W_out · x
 gain = 1 - 0.4 · inhibit_val
 ```
 
-This path is **not** OU-SDE; it is a dense tanh reservoir with gain-control inhibition.
+This path is **not** OU-SDE; it is a dense tanh reservoir with gain-control inhibition on the recurrent term only. State is held on a `ReferenceLSM` instance (default `N = 2048`); `run_lsm_step` steps a process-wide default instance ([Reference LSM](Reference-LSM)).
 
 ## Ensemble Multi-Timescale Design
 
@@ -113,6 +113,6 @@ time-series / sensors
 
 ---
 
-*Last updated: October 14, 2026*
+*Last updated: October 21, 2026*
 *Updated by: Wiki Keeper (Grok Bot)*
-*Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*
+*Package tip reference: `fe7c3ce` (`main`)*
