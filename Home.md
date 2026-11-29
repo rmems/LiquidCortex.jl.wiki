@@ -78,5 +78,12 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 ---
 
 *Last updated: October 21, 2026*
-*Updated by: Wiki Keeper (Grok Bot)*
 *Package tip reference: `fe7c3ce` (`main`)*
+
+## Latest documentation refresh
+
+- [Spectral-radius measurement and benchmark](SparseBrain-and-EnsembleBrain#spectral-radius-measurement-and-benchmark)
+- [Devin DeepWiki](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/LiquidCortex.jl?branch=main)
+- [Repository revision reviewed](https://github.com/rmems/LiquidCortex.jl/tree/0d505d0329aa9cb4ea2a1b9e6b459b9779991bdc)
+
+*Wiki updates by Codex (OpenAI).*

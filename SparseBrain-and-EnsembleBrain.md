@@ -2,8 +2,6 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 Primary high-capacity path in `src/sparse_brain.jl`. Hyperparameters live in `BrainConfig`; module constants remain the defaults.
 
 ## Module Defaults / BrainConfig
@@ -58,7 +56,7 @@ SparseBrain(tau_m::Real; cfg::BrainConfig=BrainConfig(),
 
 Initialization (high level):
 
-1. **W** — random COO sparse at `conn_prob`, zero diagonal, scale toward `spectral_radius`, upload as `CuSparseMatrixCSC{Float16}`.
+1. **W** — random COO sparse at `conn_prob`, zero diagonal, rescale using the host Arnoldi estimate of `spectral_radius`, upload as `CuSparseMatrixCSC{Float16}`.
 2. **W_in** / **W_out** — dense Xavier-style init via host Gaussian + upload (`cpu_randn_cu`).
 3. **State** — `V` filled with `v_rest`; spikes, traces, refrac zeroed.
 4. **History** — `hist_depth × N` Float32 buffer on GPU.
@@ -118,5 +116,10 @@ ensemble_diagnostics(eb)     # per-lobe lines; notes desync when set
 ---
 
 *Last updated: October 14, 2026*
-*Updated by: Wiki Keeper (Grok Bot)*
 *Package tip reference: `c0ff867` (`main` at c0ff867cd974670198811b9fed1522443f3222a3)*
+
+## Spectral-radius measurement and benchmark
+
+SparseBrain scales its recurrent weight matrix from a host Float32 Arnoldi estimate. It records the measured radius on the final Float16 matrix in `brain.spectral_radius_measured` and warns when it differs from the target by more than 5%. The earlier scale used the spread of sampled weights, so results from that implementation do not demonstrate the configured radius. The separate Machine Interoception Benchmark v1 defines its replay timebase, data contract, models, and reporting. GPU CI uses Julia 1.13.2 on a suitable Linux or Windows self-hosted runner.
+
+[CHANGELOG.md](https://github.com/rmems/LiquidCortex.jl/blob/0d505d0329aa9cb4ea2a1b9e6b459b9779991bdc/CHANGELOG.md) | [src/sparse_brain.jl](https://github.com/rmems/LiquidCortex.jl/blob/0d505d0329aa9cb4ea2a1b9e6b459b9779991bdc/src/sparse_brain.jl) | [docs/machine-interoception.md](https://github.com/rmems/LiquidCortex.jl/blob/0d505d0329aa9cb4ea2a1b9e6b459b9779991bdc/docs/machine-interoception.md) | [.github/workflows/gpu-ci.yml](https://github.com/rmems/LiquidCortex.jl/blob/0d505d0329aa9cb4ea2a1b9e6b459b9779991bdc/.github/workflows/gpu-ci.yml)
