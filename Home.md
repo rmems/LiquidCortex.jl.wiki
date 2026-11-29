@@ -1,6 +1,9 @@
 # LiquidCortex.jl
 
-![Banner](images/banner.jpg)
+![A liquid-like lattice of connected nodes with waves rippling through a sparse recurrent reservoir](assets/wiki-cover.png)
+
+*Wiki cover illustration by Codex (OpenAI).*
+
 **GPU-accelerated sparse Liquid State Machine for neuromorphic computing.**
 
 **Version:** 0.2.0 (untagged; next release must be 0.3.0 per CHANGELOG) | **Language:** Julia 1.10+ (CI: 1.13) | **License:** MIT OR Apache-2.0 | **CUDA.jl:** 6.x
